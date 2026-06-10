@@ -1,0 +1,393 @@
+{
+	"info": {
+		"_postman_id": "c1f75d5e-e478-4395-9ff2-10f769062eb1",
+		"name": "SimpleQuiz ASM1 API",
+		"description": "Collection for testing SimpleQuiz assignment 1 endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Quizzes",
+			"item": [
+				{
+					"name": "Get All Quizzes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/quizzes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create a Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Science Quiz\",\n  \"description\": \"Test your knowledge of scientific concepts!\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/quizzes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add a Single Question to Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"What is the capital of France?\",\n  \"options\": [\"Paris\", \"London\", \"Berlin\", \"Madrid\"],\n  \"keywords\": [\"capital\", \"france\"],\n  \"correctAnswerIndex\": 0\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId/question",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId",
+								"question"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Multiple Questions to Quiz (Bulk)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"text\": \"What is the capital of Japan?\",\n    \"options\": [\"Beijing\", \"Seoul\", \"Tokyo\", \"Bangkok\"],\n    \"keywords\": [\"capital\", \"japan\"],\n    \"correctAnswerIndex\": 2\n  },\n  {\n    \"text\": \"How many legs does a spider have?\",\n    \"options\": [\"6\", \"8\", \"10\", \"12\"],\n    \"keywords\": [\"spider\", \"biology\"],\n    \"correctAnswerIndex\": 1\n  }\n]"
+						},
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId/questions",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId",
+								"questions"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Filtered Populated Quiz (Capital Questions Only)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId/populate",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId",
+								"populate"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete a Quiz",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update a Quiz",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Science Quiz - Updated\",\n  \"description\": \"Test your knowledge of updated scientific concepts!\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/quizzes/:quizId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"quizzes",
+								":quizId"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "PASTE_QUIZ_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Questions",
+			"item": [
+				{
+					"name": "Get All Questions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/question",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"question"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Standalone Question",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"What color is the sky?\",\n  \"options\": [\"Red\", \"Blue\", \"Green\", \"Yellow\"],\n  \"keywords\": [\"sky\", \"color\"],\n  \"correctAnswerIndex\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/question",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"question"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Question by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/question/:questionId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"question",
+								":questionId"
+							],
+							"variable": [
+								{
+									"key": "questionId",
+									"value": "PASTE_QUESTION_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Question",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"What color is the clear sky on a sunny day?\",\n  \"options\": [\"Red\", \"Blue\", \"Green\", \"Yellow\"],\n  \"keywords\": [\"sky\", \"color\", \"weather\"],\n  \"correctAnswerIndex\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/question/:questionId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"question",
+								":questionId"
+							],
+							"variable": [
+								{
+									"key": "questionId",
+									"value": "PASTE_QUESTION_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Question",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/question/:questionId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"question",
+								":questionId"
+							],
+							"variable": [
+								{
+									"key": "questionId",
+									"value": "PASTE_QUESTION_ID_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

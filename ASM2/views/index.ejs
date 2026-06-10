@@ -1,0 +1,32 @@
+<%- include('partials/header.hbs') %>
+
+<div class="p-5 mb-4 bg-light rounded-3">
+  <div class="container-fluid py-5">
+    <h1 class="display-5 fw-bold">Question Bank Management</h1>
+    <p class="col-md-8 fs-4">Welcome to the Question Bank Management application. You can manage quizzes and questions using EJS and Handlebars.</p>
+  </div>
+</div>
+
+<div class="row align-items-stretch">
+  <!-- Quizzes Section -->
+  <div class="col-md-6">
+    <div class="h-100 p-5 text-white bg-dark rounded-3">
+      <h2>Quizzes</h2>
+      <p>Manage exam quizzes. Create, edit, and delete quizzes, and add questions to them.</p>
+      <p><strong>Total Quizzes: <%= quizzesCount %></strong></p>
+      <a href="/quizzes" class="btn btn-outline-light">Go to Quizzes</a>
+    </div>
+  </div>
+
+  <!-- Questions Section -->
+  <div class="col-md-6">
+    <div class="h-100 p-5 bg-light border rounded-3">
+      <h2>Questions Bank</h2>
+      <p>Manage all questions in the bank. Create standalone questions, set options, correct answers, and keywords.</p>
+      <p><strong>Total Questions: <%= questionsCount %></strong></p>
+      <a href="/questions" class="btn btn-outline-secondary">Go to Questions</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer.hbs') %>

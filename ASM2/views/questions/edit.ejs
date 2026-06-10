@@ -1,0 +1,48 @@
+<%- include('../partials/header.hbs') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <% if (redirectQuiz) { %>
+      <a href="/quizzes/<%= redirectQuiz %>" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to Quiz</a>
+    <% } else { %>
+      <a href="/questions" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to List</a>
+    <% } %>
+    
+    <div class="card p-4">
+      <h2 class="fw-bold mb-4 text-indigo">Edit Question</h2>
+      <form action="/questions/<%= question._id %>?_method=PUT" method="POST">
+        <!-- Optional redirect quiz parameter -->
+        <input type="hidden" name="redirectQuiz" value="<%= redirectQuiz || '' %>">
+
+        <!-- Question Text -->
+        <div class="mb-3">
+          <label for="text" class="form-label fw-semibold">Question Text</label>
+          <textarea name="text" id="text" class="form-control" rows="3" required><%= question.text %></textarea>
+        </div>
+
+        <!-- Options -->
+        <div class="mb-3">
+          <label for="options" class="form-label fw-semibold">Options (comma-separated)</label>
+          <input type="text" name="options" id="options" class="form-control" value="<%= question.options.join(', ') %>" required>
+          <small class="text-muted">Separate options with commas.</small>
+        </div>
+
+        <!-- Correct Answer Index -->
+        <div class="mb-3">
+          <label for="correctAnswerIndex" class="form-label fw-semibold">Correct Answer Index (0-based)</label>
+          <input type="number" name="correctAnswerIndex" id="correctAnswerIndex" class="form-control" min="0" value="<%= question.correctAnswerIndex %>" required>
+        </div>
+
+        <!-- Keywords -->
+        <div class="mb-3">
+          <label for="keywords" class="form-label fw-semibold">Keywords (comma-separated)</label>
+          <input type="text" name="keywords" id="keywords" class="form-control" value="<%= question.keywords ? question.keywords.join(', ') : '' %>">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2">Update Question</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer.hbs') %>

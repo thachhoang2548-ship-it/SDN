@@ -1,0 +1,40 @@
+<%- include('../partials/header.hbs') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <a href="/questions" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back to List</a>
+    <div class="card p-4">
+      <h2 class="fw-bold mb-4 text-indigo">Create New Question</h2>
+      <form action="/questions" method="POST">
+        <!-- Question Text -->
+        <div class="mb-3">
+          <label for="text" class="form-label fw-semibold">Question Text</label>
+          <textarea name="text" id="text" class="form-control" rows="3" placeholder="e.g. What is the capital of France?" required></textarea>
+        </div>
+
+        <!-- Options -->
+        <div class="mb-3">
+          <label for="options" class="form-label fw-semibold">Options (comma-separated)</label>
+          <input type="text" name="options" id="options" class="form-control" placeholder="e.g. Paris, London, Berlin, Madrid" required>
+          <small class="text-muted">Separate options with commas.</small>
+        </div>
+
+        <!-- Correct Answer Index -->
+        <div class="mb-3">
+          <label for="correctAnswerIndex" class="form-label fw-semibold">Correct Answer Index (0-based)</label>
+          <input type="number" name="correctAnswerIndex" id="correctAnswerIndex" class="form-control" min="0" placeholder="e.g. 0 for the first option" required>
+        </div>
+
+        <!-- Keywords -->
+        <div class="mb-3">
+          <label for="keywords" class="form-label fw-semibold">Keywords (comma-separated)</label>
+          <input type="text" name="keywords" id="keywords" class="form-control" placeholder="e.g. capital, france, geography">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2">Create Question</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer.hbs') %>

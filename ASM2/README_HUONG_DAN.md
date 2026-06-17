@@ -1,112 +1,130 @@
-# Hướng Dẫn Vận Hành Backend - Dự Án SimpleQuiz API
+# Hướng Dẫn Vận Hành & Luồng Hoạt Động của ASM2
 
-Chào bạn! Chào mừng bạn đến với thế giới Backend. Dự án này được xây dựng trên bộ ba công nghệ rất phổ biến: **Node.js**, **Express.js**, và **MongoDB (thông qua Mongoose)** theo mô hình kiến trúc **MVC (Model - View - Controller)**. 
-
-Dưới đây là hướng dẫn chi tiết và dễ hiểu nhất để bạn nắm được cách toàn bộ hệ thống này hoạt động.
+Tài liệu này giúp bạn hiểu rõ cấu trúc, cách thức hoạt động và luồng xử lý dữ liệu của dự án **Assignment 2 (Question Bank UI Client)** khi kết nối với **Assignment 1 (Backend API)**.
 
 ---
 
-## 1. Cấu Trúc Thư Mục Dự Án (Mô hình MVC)
+## 1. Mô Hình Kiến Trúc (Architecture)
 
-Thư mục của bạn được chia thành các phần chuyên biệt để dễ quản lý:
-
-```text
-ASM1/
-├── config/
-│   └── db.js            # Cấu hình kết nối tới Cơ sở dữ liệu MongoDB
-├── models/              # [M - Model] Định nghĩa cấu trúc bảng dữ liệu (Database Schema)
-│   ├── Quiz.js          # Định nghĩa bảng Quiz
-│   └── Question.js      # Định nghĩa bảng Question
-├── controllers/         # [C - Controller] Nơi xử lý logic nghiệp vụ chính của ứng dụng
-│   ├── quizController.js
-│   └── questionController.js
-├── routes/              # [Routes - Định tuyến] Dẫn đường các request tới các Controller tương ứng
-│   ├── quizRoutes.js
-│   └── questionRoutes.js
-├── app.js               # File chạy chính (Entry Point) khởi động Server
-├── .env                 # File chứa các biến môi trường (Port, chuỗi kết nối Database)
-└── package.json         # Khai báo thư viện và các lệnh chạy dự án
-```
-
-> [!NOTE]
-> Vì đây là dự án làm về **REST API** (chỉ trả về dữ liệu thô dạng JSON chứ không render giao diện HTML trực tiếp từ server) nên phần **V (View)** sẽ do phía Client (như React, Postman, hoặc Mobile App) đảm nhận. Do đó bạn sẽ không thấy thư mục `views`.
-
----
-
-## 2. Vai Trò Của Từng Thành Phần
-
-### A. Model (Mô hình dữ liệu)
-Nhiệm vụ của Model là định nghĩa cấu trúc dữ liệu sẽ lưu trong MongoDB.
-*   **`models/Question.js`**: Định nghĩa một câu hỏi gồm có nội dung câu hỏi (`text`), danh sách lựa chọn (`options`), từ khóa câu hỏi (`keywords`) và vị trí đáp án đúng (`correctAnswerIndex`).
-*   **`models/Quiz.js`**: Định nghĩa một bài Quiz gồm tiêu đề (`title`), mô tả (`description`) và một mảng chứa danh sách ID của các câu hỏi (`questions`) liên kết tới bảng Question.
-
-### B. Controller (Bộ điều khiển logic)
-Đây là "bộ não" của ứng dụng. Khi nhận yêu cầu từ người dùng, Controller sẽ tương tác với Model để lấy hoặc ghi dữ liệu vào Database, sau đó trả dữ liệu về cho người dùng.
-*   Ví dụ: Hàm `addQuestionToQuiz` trong `quizController.js` sẽ tìm Quiz trong DB, tạo Question mới, đẩy ID câu hỏi vào Quiz và lưu lại.
-
-### C. Routes (Định tuyến)
-Routes đóng vai trò như các biển chỉ đường. Nó định nghĩa các đường dẫn (URL) và phương thức (GET, POST, PUT, DELETE) mà người dùng được phép gọi.
-*   Ví dụ: `router.route('/:quizId/question').post(addQuestionToQuiz);` có nghĩa là: *"Nếu có một request POST gửi tới đường dẫn `/quizzes/:quizId/question`, hãy chuyển tiếp yêu cầu đó cho hàm `addQuestionToQuiz` xử lý"*.
-
-### D. File chạy chính (`app.js`)
-File này chịu trách nhiệm:
-1. Kết nối với MongoDB (`connectDB()`).
-2. Cấu hình middleware để đọc dữ liệu JSON gửi lên (`express.json()`).
-3. Gắn (mount) các Router chính vào ứng dụng (`app.use('/quizzes', quizRoutes)`).
-4. Khởi động server chạy trên cổng 3000 (`app.listen(PORT)`).
-
----
-
-## 3. Luồng Đi Của Một Request Thực Tế (Luồng Vận Hành)
-
-Hãy tưởng tượng bạn nhấn nút **Send** trên Postman cho request: 
-`POST http://localhost:3000/quizzes/6535e866fa1721/question`
-
-Luồng xử lý sẽ đi qua các bước sau:
+Ứng dụng hoạt động theo mô hình **Client-Server độc lập**:
 
 ```mermaid
-graph TD
-    A[Client/Postman gửi Request POST] --> B[app.js đón nhận yêu cầu]
-    B -->|Đường dẫn bắt đầu bằng /quizzes| C[routes/quizRoutes.js]
-    C -->|So khớp phương thức POST và đuôi /:quizId/question| D[controllers/quizController.js: addQuestionToQuiz]
-    D -->|Tương tác| E[models/Question.js & models/Quiz.js]
-    E -->|Truy vấn dữ liệu| F[(MongoDB Database: SimpleQuiz)]
-    F -->|Trả lại dữ liệu đã lưu| E
-    E -->|Gửi kết quả| D
-    D -->|Trả về JSON & Status Code 201| A
+graph LR
+    Browser(Trình duyệt - Port 5000) <-->|HTTP Requests / HTML| ASM2(UI Client - ASM2)
+    ASM2 <-->|Axios Calls - JSON| ASM1(API Backend - ASM1 - Port 3000)
+    ASM1 <-->|Mongoose Queries| MongoDB[(MongoDB - Port 27017)]
 ```
 
-1.  **Bước 1**: Request đi vào file **`app.js`**. Vì đường dẫn bắt đầu bằng `/quizzes`, `app.js` sẽ chuyển tiếp request này vào file định tuyến **`routes/quizRoutes.js`**.
-2.  **Bước 2**: Trong `routes/quizRoutes.js`, hệ thống kiểm tra và thấy phương thức là `POST` và đuôi đường dẫn khớp với cấu trúc `/:quizId/question`. Nó sẽ gọi hàm **`addQuestionToQuiz`** trong file **`controllers/quizController.js`**.
-3.  **Bước 3**: Hàm `addQuestionToQuiz` thực hiện:
-    *   Lấy mã `quizId` từ URL (`req.params.quizId`) để tìm Quiz tương ứng trong cơ sở dữ liệu MongoDB.
-    *   Đọc nội dung câu hỏi gửi lên từ Body (`req.body`).
-    *   Gọi Model **`Question.create()`** để lưu câu hỏi mới vào MongoDB.
-    *   Sau khi lưu câu hỏi thành công, lấy `_id` của câu hỏi đó đẩy vào mảng `questions` của Quiz, sau đó lưu Quiz lại bằng `quiz.save()`.
-4.  **Bước 4**: Controller trả về cho client dữ liệu câu hỏi vừa tạo dưới dạng JSON kèm theo mã trạng thái `201 Created`.
+*   **ASM1 (API Server - Port 3000)**: Chỉ chịu trách nhiệm kết nối Database (MongoDB) và cung cấp dữ liệu thô dạng JSON thông qua các Endpoint RESTful.
+*   **ASM2 (UI Client - Port 5000)**: Đóng vai trò là giao diện người dùng. Không kết nối trực tiếp với MongoDB mà sử dụng thư viện **Axios** để gửi request lấy dữ liệu từ ASM1, sau đó render ra file HTML để gửi về trình duyệt.
 
 ---
 
-## 4. Hướng Dẫn Cách Chạy và Tự Kiểm Tra Dự Án
+## 2. Cách Thức Hoạt Động của ASM1 (API Backend)
 
-### Bước 1: Khởi động Server
-Mở terminal tại thư mục dự án và chạy lệnh:
-```bash
-npm run dev
+**ASM1** hoạt động như một **REST API Server độc lập** chạy trên cổng **3000**. Nó sử dụng mô hình kiến trúc **MVC (Model-View-Controller)** nhưng lược bỏ phần **View** (vì chỉ trả về JSON cho client tự xử lý hiển thị).
+
+### A. Nhiệm vụ của từng thành phần trong ASM1:
+*   **Model (`models/`)**: Định nghĩa cấu trúc dữ liệu trong MongoDB.
+    *   `Question.js`: Định nghĩa các thuộc tính của câu hỏi (`text`, `options`, `keywords`, `correctAnswerIndex`).
+    *   `Quiz.js`: Định nghĩa các thuộc tính của đề thi (`title`, `description`) và mảng `questions` chứa danh sách ID tham chiếu (`ref: 'Question'`) đến bảng Question.
+*   **Controller (`controllers/`)**: Chứa logic xử lý nghiệp vụ chính (truy vấn cơ sở dữ liệu qua Mongoose). Ví dụ: `quizController.js` và `questionController.js` xử lý lấy danh sách quiz, lọc câu hỏi, tạo mới, cập nhật, hoặc xóa.
+*   **Routes (`routes/`)**: Định nghĩa các endpoints của API (GET, POST, PUT, DELETE) để định tuyến request tới Controller tương ứng.
+*   **`app.js`**: Khởi tạo ứng dụng Express, kết nối tới Database MongoDB (`SimpleQuiz`), cấu hình middleware đọc JSON và quản lý định tuyến chung.
+
+### B. Luồng hoạt động của một API Request:
+```mermaid
+graph TD
+    Client[Client ASM2 / Postman] -->|HTTP Request| App[app.js - Port 3000]
+    App -->|Định tuyến /quizzes| Router[routes/quizRoutes.js]
+    Router -->|Gọi function tương ứng| Controller[controllers/quizController.js]
+    Controller -->|Thao tác dữ liệu| Model[models/Quiz.js]
+    Model <-->|Mongoose Queries| MongoDB[(MongoDB - Port 27017)]
+    Controller -->|Trả về JSON & Status Code| Client
 ```
-*(Lệnh này sử dụng thư viện `nodemon` để tự động khởi động lại server mỗi khi bạn chỉnh sửa và lưu code).*
 
-### Bước 2: Chuẩn bị Cơ sở dữ liệu
-Khi server chạy, nó sẽ tự động tạo cơ sở dữ liệu có tên là `SimpleQuiz` trong MongoDB cục bộ của bạn (địa chỉ `mongodb://127.0.0.1:27017`).
+---
 
-### Bước 3: Sử dụng Postman để kiểm thử
-Bạn hãy import file `SimpleQuiz_API_Collection.postman_collection.json` vào Postman và chạy các request theo thứ tự logic sau để thấy dữ liệu thay đổi:
+## 3. Cách Phối Hợp Giữa View Engine: Handlebars & EJS
 
-1.  **Tạo Quiz**: Chạy request **Create a Quiz** -> Lấy mã ID trả về từ màn hình kết quả (ở nửa dưới).
-2.  **Thêm Câu Hỏi**: Chọn request **Add a Single Question to Quiz** hoặc **Add Multiple Questions to Quiz (Bulk)**:
-    *   Thay thế ID vừa copy vào mục `quizId` (trong tab **Params** -> **Path Variables** ở nửa trên màn hình Postman).
-    *   Nhập nội dung câu hỏi ở tab **Body** (dạng JSON) rồi bấm **Send**.
-3.  **Xem Kết Quả**: Chạy request **Get All Quizzes** -> Bạn sẽ thấy bài Quiz của mình đã xuất hiện và mảng `questions` đã được tự động liên kết hiển thị chi tiết nội dung các câu hỏi bạn vừa thêm.
-4.  **Kiểm tra tính năng Lọc**: Chạy request **Get Filtered Populated Quiz (Capital Questions Only)** để kiểm tra tính năng lọc chỉ lấy các câu hỏi có chứa từ `"capital"`.
+Một trong những điểm đặc biệt của ASM2 là việc sử dụng song song hai View Engine:
 
-Hy vọng tài liệu này giúp bạn hiểu rõ hơn cách vận hành backend! Nếu có chỗ nào chưa rõ trong quá trình học, cứ hỏi mình nhé! Chúc bạn học tốt! 🚀
+1.  **Handlebars (`.hbs`)**: Được cấu hình làm **Main Engine** để quản lý Layout (`views/layouts/main.hbs`) và các phần giao diện chung (Partials) gồm **`header.hbs`** (thanh điều hướng, thẻ `<head>`) và **`footer.hbs`** (thông tin bản quyền, nhúng script).
+2.  **EJS (`.ejs`)**: Được dùng cho các trang chức năng nghiệp vụ cụ thể như Danh sách đề thi (`list.ejs`), Tạo mới câu hỏi (`create.ejs`), v.v.
+
+### Cách thức hoạt động:
+*   Trong file `app.js` của ASM2, cả hai công cụ đều được khai báo:
+    ```javascript
+    app.engine('hbs', engine({ ... })); // Đăng ký Handlebars
+    app.engine('ejs', require('ejs').renderFile); // Đăng ký EJS
+    ```
+*   Khi bạn truy cập `/quizzes`, Router sẽ render trang EJS:
+    ```javascript
+    res.render('quiz/list.ejs', { quizzes: data });
+    ```
+*   Trang EJS này sẽ nhúng (include) phần khung Handlebars (`header.hbs` và `footer.hbs`):
+    ```html
+    <%- include('../partials/header.hbs') %>
+    <!-- Nội dung chính của trang bằng EJS -->
+    <%- include('../partials/footer.hbs') %>
+    ```
+    *Nhờ đó, mã HTML chung của trang được tái sử dụng qua Handlebars partials, trong khi logic hiển thị vòng lặp hoặc form động sử dụng cú pháp EJS.*
+
+---
+
+## 4. Luồng Xử Lý Dữ Liệu (CRUD Data Flow)
+
+Hãy lấy ví dụ về hành động **Tạo mới một Đề thi (Create Quiz)** để hiểu luồng đi của dữ liệu:
+
+```mermaid
+sequenceDiagram
+    participant User as Trình duyệt (Port 5000)
+    participant Client as ASM2 UI (Port 5000)
+    participant API as ASM1 Backend (Port 3000)
+    participant DB as MongoDB (Port 27017)
+
+    User->>Client: 1. Truy cập GET /quizzes/create
+    Client-->>User: Renders form Tạo mới Quiz (create.ejs)
+    User->>Client: 2. Submit Form (POST /quizzes với title, description)
+    Note over Client: Router nhận dữ liệu từ req.body
+    Client->>API: 3. Gửi POST request qua Axios tới http://localhost:3000/quizzes
+    Note over API: API xử lý dữ liệu và lưu vào database
+    API->>DB: Mongoose: Quiz.create()
+    DB-->>API: Trả về bản ghi đã tạo
+    API-->>Client: 4. Trả về status 201 + JSON dữ liệu Quiz vừa tạo
+    Note over Client: Thiết lập Flash Message thành công
+    Client-->>User: 5. Redirect về GET /quizzes (Kèm Toast báo thành công)
+```
+
+---
+
+## 5. Các Công Nghệ Trọng Tâm Được Sử Dụng
+
+### A. Giao thức HTTP/Form & `method-override`
+Mặc định, các Form trong HTML chỉ hỗ trợ hai phương thức gửi là **`GET`** và **`POST`**. Để thực hiện các hành động Cập nhật (`PUT`) và Xóa (`DELETE`) chuẩn RESTful API:
+*   Chúng ta sử dụng thư viện **`method-override`**.
+*   Trong Form HTML, ta gửi request POST kèm theo query param `?_method=PUT` hoặc `?_method=DELETE`:
+    ```html
+    <form action="/quizzes/<%= id %>?_method=DELETE" method="POST" class="delete-form">
+      <button type="submit">Xóa</button>
+    </form>
+    ```
+*   Middleware `method-override` trong `app.js` sẽ chặn request này và chuyển hướng nó đến router tương ứng (`router.put()` hoặc `router.delete()`).
+
+### B. Flash Message & Session (`express-session` & `connect-flash`)
+Để hiển thị các thông báo nhanh (như "Thêm thành công!", "Xóa thành công!") sau khi chuyển trang:
+1.  **Session**: Lưu trữ thông tin thông báo tạm thời trên Server.
+2.  **Flash**: Tạo tin nhắn dạng "chỉ hiển thị một lần" (đọc xong tự xóa khỏi session).
+3.  **res.locals**: Biến thông báo được chuyển vào `res.locals` trong `app.js` để mọi file view đều tự đọc được:
+    ```javascript
+    app.use((req, res, next) => {
+      res.locals.success_msg = req.flash('success_msg');
+      res.locals.error_msg = req.flash('error_msg');
+      next();
+    });
+    ```
+
+### C. Giao diện Đẹp Với SweetAlert2
+Thay vì hiển thị các thông báo lỗi và hộp thoại thô sơ của trình duyệt:
+*   **Toast (Thông báo nổi)**: SweetAlert2 được tích hợp ở cuối file `footer.hbs` để tự động lắng nghe biến `success_msg` hoặc `error_msg` từ server và bắn ra Toast ở góc trên bên phải màn hình.
+*   **Confirm Modal (Hộp thoại xác nhận)**: Lắng nghe sự kiện submit của tất cả các form có class `.delete-form` để hiển thị Modal xác nhận xóa hiện đại, có nút nhấn lựa chọn an toàn.
